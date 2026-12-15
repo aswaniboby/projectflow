@@ -22,23 +22,6 @@ A full-stack collaborative project management application built with **React (Vi
 - **Database:** PostgreSQL (`pg`)
 - **Deployment:** Vercel (Frontend), Render (Backend API & PostgreSQL)
 
-## Project Structure
-
-```text
-projectflow/
-├── client/                 # React + Vite frontend
-│   ├── public/
-│   ├── src/
-│   └── vercel.json         # SPA fallback rewrite rules for direct route access
-├── server/                 # Node.js + Express + Socket.IO backend
-│   ├── config/             # PostgreSQL pool configuration
-│   ├── middleware/         # JWT authentication middleware
-│   ├── routes/             # authRoutes, projectRoutes, taskRoutes, messageRoutes
-│   ├── utils/              # Activity logging helper
-│   ├── schema.sql          # PostgreSQL database schema
-│   └── index.js            # Express & Socket.IO server entry point
-└── README.md
-
 Local Setup
 1. Clone the Repository
 Bash
@@ -70,19 +53,21 @@ Set your backend API and Socket.IO URLs in your client environment configuration
 Bash
 npm run dev
 
-Deployment Notes
-Vercel SPA Routing: client/vercel.json rewrites all routes (/(.*)) to /index.html so direct visits and page refreshes on routes like /dashboard or /projects/1 do not return 404.
+## Project Structure
 
-Render CORS & Sockets: Set CLIENT_URL in Render environment variables to https://projectflow-eta-sooty.vercel.app so both HTTP requests and Socket.IO connections are allowed.
+```text
+projectflow/
+├── client/                 # React + Vite frontend
+│   ├── public/
+│   ├── src/
+│   └── vercel.json         # SPA fallback rewrite rules for direct route access
+├── server/                 # Node.js + Express + Socket.IO backend
+│   ├── config/             # PostgreSQL pool configuration
+│   ├── middleware/         # JWT authentication middleware
+│   ├── routes/             # authRoutes, projectRoutes, taskRoutes, messageRoutes
+│   ├── utils/              # Activity logging helper
+│   ├── schema.sql          # PostgreSQL database schema
+│   └── index.js            # Express & Socket.IO server entry point
+└── README.md
 
-Author
-Built and deployed as a full-stack project management application.
 
-
-### 3. Commit & Push to GitHub
-Run these commands from `C:\Users\aswan\projectflow`:
-
-```powershell
-git add README.md
-git commit -m "Add project README with live deployment URLs"
-git push
