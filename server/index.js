@@ -30,7 +30,7 @@ app.use(express.json());
 const io = new Server(server, {
   cors: {
     origin: allowedOrigins,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
   },
 });
@@ -39,11 +39,46 @@ app.set("io", io);
 
 io.on("connection", (socket) => {
   socket.on("join_project", (projectId) => {
-    socket.join(`project_${projectId}`);
+    socket.join(`project_${Number(projectId)}`);
   });
 
   socket.on("leave_project", (projectId) => {
-    socket.leave(`project_${projectId}`);
+    socket.leave(`project_${Number(projectId)}`);
+  });
+
+  socket.on("send_message", async ({ projectId, userId, content }) => {
+    const pid = Number(projectId);
+    const uid = Number(userId);
+    const cleanContent = typeof content === "string" ? content.trim() : "";
+
+    if (!Number.isInteger(pid) || !Number.isInteger(uid) || !cleanContent) {
+      return;
+    }
+
+    try {
+      const memberCheck = await pool.query(
+        "SELECT 1 FROM project_members WHERE project_id = $1 AND user_id = $2",
+        [pid, uid]
+      );
+      if (memberCheck.rows.length === 0) return;
+
+      const inserted = await pool.query(
+        `INSERT INTO messages (project_id, user_id, content)
+         VALUES ($1, $2, $3)
+         RETURNING id, project_id, user_id, content, created_at`,
+        [pid, uid, cleanContent]
+      );
+
+      const userRes = await pool.query("SELECT name FROM users WHERE id = $1", [uid]);
+      const message = {
+        ...inserted.rows[0],
+        sender_name: userRes.rows[0]?.name || "Teammate",
+      };
+
+      io.to(`project_${pid}`).emit("receive_message", message);
+    } catch (err) {
+      console.error("Socket send_message error:", err);
+    }
   });
 });
 

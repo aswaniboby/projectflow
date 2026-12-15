@@ -126,7 +126,8 @@ export default function ProjectBoard() {
 
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
-const socket = io(socketUrl);
+    const socket = io(socketUrl, { withCredentials: true });
+    socketRef.current = socket;
 
     socket.emit('join_project', projectId);
 
@@ -142,9 +143,16 @@ const socket = io(socketUrl);
       setTasks((prev) => prev.filter((t) => t.id !== deletedId));
     });
 
-    socket.on('receive_message', (msg) => {
-      setMessages((prev) => [...prev, msg]);
-    });
+    const handleIncomingMessage = (msg) => {
+      const normalized = msg?.message || msg;
+      if (!normalized) return;
+      setMessages((prev) =>
+        normalized.id && prev.some((m) => m.id === normalized.id) ? prev : [...prev, normalized]
+      );
+    };
+
+    socket.on('receive_message', handleIncomingMessage);
+    socket.on('new_message', handleIncomingMessage);
 
     socket.on('activity_logged', (activity) => {
       setActivities((prev) =>
@@ -155,6 +163,9 @@ const socket = io(socketUrl);
     return () => {
       socket.emit('leave_project', projectId);
       socket.disconnect();
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
     };
   }, [projectId]);
 
@@ -261,11 +272,12 @@ const socket = io(socketUrl);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
-    if (!chatInput.trim() || !socketRef.current) return;
+    const trimmed = chatInput.trim();
+    if (!trimmed || !socketRef.current) return;
     socketRef.current.emit('send_message', {
       projectId,
-      userId: user.id,
-      content: chatInput,
+      userId: user?.id,
+      content: trimmed,
     });
     setChatInput('');
   };
