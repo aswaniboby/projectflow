@@ -22,37 +22,6 @@ A full-stack collaborative project management application built with **React (Vi
 - **Database:** PostgreSQL (`pg`)
 - **Deployment:** Vercel (Frontend), Render (Backend API & PostgreSQL)
 
-Local Setup
-1. Clone the Repository
-Bash
-git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
-cd <your-repo-name>
-2. Configure & Start the Backend
-Bash
-cd server
-npm install
-Create a server/.env file (do not commit this file):
-
-Code snippet
-PORT=5000
-DATABASE_URL=postgresql://<user>:<password>@<host>:<port>/<database>
-JWT_SECRET=your_strong_jwt_secret
-CLIENT_URL=http://localhost:5173
-Initialize the database tables using server/schema.sql, then start the API server:
-
-Bash
-npm start
-3. Configure & Start the Frontend
-Open a new terminal in the client directory:
-
-Bash
-cd client
-npm install
-Set your backend API and Socket.IO URLs in your client environment configuration (e.g., VITE_API_URL=http://localhost:5000), then start Vite:
-
-Bash
-npm run dev
-
 ## Project Structure
 
 ```text
@@ -69,5 +38,6 @@ projectflow/
 │   ├── schema.sql          # PostgreSQL database schema
 │   └── index.js            # Express & Socket.IO server entry point
 └── README.md
+
 
 
